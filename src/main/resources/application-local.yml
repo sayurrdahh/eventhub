@@ -1,0 +1,29 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/eventhub #db 접속 주소
+    username: eventhub #db 로그인 계정
+    password: eventhub
+
+  jpa: #jpa: java 객체 <-> db 테이블 연결하는 기술
+    hibernate: #jpa 구현체
+      ddl-auto: update #엔티티 변경 시 db 테이블 자동 수정
+      properties:
+        hibernate:
+          format_sql: true #sql을 보기 좋게 정렬해서 출력
+      open-in-view: flase #jpa 세션을 언제까지 유지할지 설정, controller 까지 db연결 유지할지 여부
+      #false: controller -> service(db 연결) -> repository -> db -> service 끝나면 db 연결 종료
+      #false 장점 : 성능 관리 쉬움/ 쿼리 위치 명확/ n+1문제 예방 / 트랜잭션 관리 명확
+      #true(기본값) : controller -> service -> repository -> db 연결 유지
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+server:
+  port: 8080
+
+management: #spring boot actuator 설정 (서버 상태 확인 api)
+  endpoints:
+    web:
+      exposure: #어떤 api를 외부에 공개할지 설정
+        include: health,info,metrics #health : 서버 상태 , info : 앱 정보 , metrics : jvm/요청 통계

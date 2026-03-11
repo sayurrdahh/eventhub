@@ -77,6 +77,17 @@ public class Event {
     * AllArgsConstructor 대신 직접 생성자 타이핑
     * */
 
+    /*
+    * Builder : 객체를 만들 때 생성자를 직접 호출하지 않고 객체를 더 안전하고 읽기 쉽게 생성하는 방법
+    * 장점
+    * -파라미터 순서 문제 해결
+    * -필요한 값만 넣을 수 있음
+    * -객체 생성 코드 가독성 증가
+    * ex) Event.builder()
+    *           .title("study")
+    *           .status(EventStatus.DRAFT)
+    *           .build();
+    * */
     @Builder
     public Event(
             String title,
@@ -86,7 +97,8 @@ public class Event {
             LocalDateTime endAt,
             EventStatus status
     ){
-        validate(title, description, location, startAt, endAt, status);
+        validateContent(title, description, location, startAt, endAt);
+        validateStatus(status);
 
         this.title = title;
         this.description = description;
@@ -101,8 +113,7 @@ public class Event {
             String description,
             String location,
             LocalDateTime startAt,
-            LocalDateTime endAt,
-            EventStatus status
+            LocalDateTime endAt
     ){
         return Event.builder()
                 .title(title)
@@ -110,9 +121,13 @@ public class Event {
                 .location(location)
                 .startAt(startAt)
                 .endAt(endAt)
-                .status(status)
+                .status(EventStatus.DRAFT)
                 .build();
     }
+    /*
+    draft(공개 전) --> published(공개) -> canceled(취소)
+    생성 = 초안 상태 이므로 draft로 해놓ㅊ
+    * */
 
     /*
     * update 메서드를 쓰는 이유
@@ -125,17 +140,14 @@ public class Event {
             String description,
             String location,
             LocalDateTime startAt,
-            LocalDateTime endAt,
-            EventStatus status
+            LocalDateTime endAt
     ){
-        validate(title,description,location,startAt,endAt,status);
-
+        validateContent(title,description,location,startAt,endAt);
         this.title = title;
         this.description = description;
         this.location = location;
         this.startAt = startAt;
         this.endAt = endAt;
-        this.status = status;
     }
 
     public void publish(){
@@ -146,14 +158,13 @@ public class Event {
         this.status = EventStatus.CANCELED;
     }
 
-    //검증로직
-    private void validate(
+    //검증로직 :도메인 규칙 보호
+    private void validateContent(
             String title,
             String description,
             String location,
             LocalDateTime startAt,
-            LocalDateTime endAt,
-            EventStatus status
+            LocalDateTime endAt
     ){
         //isBlank : 문자열이 비어있거나 공백만 있는지
         if(title == null || title.isBlank()){
@@ -176,14 +187,13 @@ public class Event {
             throw new IllegalArgumentException("종료 일시는 시작 일시보다 늦어야 합니다.");
         }
 
+    }
+
+    //상태값 검증 메서드
+    private void validateStatus(EventStatus status){
         if(status == null){
             throw new IllegalArgumentException("상태값은 필수입니다.");
         }
-
     }
-
-//    public void delete(){
-//        this.deleted = true;
-//    }
 
 }

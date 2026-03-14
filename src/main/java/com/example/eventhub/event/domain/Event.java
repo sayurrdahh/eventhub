@@ -196,4 +196,28 @@ public class Event {
         }
     }
 
+    //부분 수정 patch 메서드
+    public void patch(
+            String title,
+            String description,
+            String location,
+            LocalDateTime startAt,
+            LocalDateTime endAt
+    ){
+        String newTitle = title != null ? title : this.title;
+        String newDescription = description != null ? description : this.description;
+        String newLocation = location != null ? location : this.location;
+        LocalDateTime newStartAt = startAt != null ? startAt : this.startAt;
+        LocalDateTime newEndAt = endAt != null ?  endAt : this.endAt;
+
+        validateContent(newTitle, newDescription, newLocation, newStartAt, newEndAt);
+
+        this.title = newTitle;
+        this.description = newDescription;
+        this.location = newLocation;
+        this.startAt = newStartAt;
+        this.endAt = newEndAt;
+
+    }
+
 }
